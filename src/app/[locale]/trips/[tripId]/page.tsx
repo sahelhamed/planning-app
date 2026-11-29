@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { mockTrips } from "@/features/trips/data/mock-trips";
+import { getTripById } from "@/lib/mock-db";
 import { mockItineraries } from "@/features/trip-details/data/mock-itineraries";
 import { TripDetailsPage } from "@/features/trip-details/components/trip-details-page";
 
@@ -16,20 +16,22 @@ type TripDetailsRouteProps = {
 
 async function TripDetailsContent({ params }: TripDetailsRouteProps) {
   const { tripId } = await params;
+  const trip = getTripById(tripId);
 
-  const trip = mockTrips.find((item) => item.id === tripId);
-
-  if (!trip) {
+  if (!trip || trip.status !== "completed") {
     notFound();
   }
 
-  const itinerary = mockItineraries.find(
-    (item) => item.tripId === tripId
-  );
+  const itineraryTemplate = mockItineraries[0];
 
-  if (!itinerary) {
+  if (!itineraryTemplate) {
     notFound();
   }
+
+  const itinerary = {
+    ...itineraryTemplate,
+    tripId,
+  };
 
   return (
     <AppShell>

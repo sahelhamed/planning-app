@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       duration,
       travelers: body.travelers,
       transportation: body.transportation,
-      status: "pending",
+      status: "processing",
       coverImage: "/images/trips/istanbul.jpg",
       createdAt: new Date().toISOString(),
       budget: body.budget,

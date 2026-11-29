@@ -26,7 +26,7 @@ export const mockTrips: Trip[] = [
     duration: 6,
     travelers: 3,
     transportation: "personal-car",
-    status: "processing",
+    status: "pending",
     coverImage: "/images/trips/tbilisi.jpg",
     createdAt: "2026-11-15T12:00:00Z",
   },
