@@ -1,3 +1,4 @@
+
 import type { Trip } from "@/features/trips/types/trip";
 import type {
   TripItinerary,
@@ -29,12 +30,20 @@ const ACTIVITY_TEMPLATES = [
   },
 ];
 
+function getTripDuration(startDate: string, endDate: string): number {
+  const start = new Date(`${startDate}T00:00:00Z`);
+  const end = new Date(`${endDate}T00:00:00Z`);
+
+  const difference = end.getTime() - start.getTime();
+  const days = Math.floor(difference / (1000 * 60 * 60 * 24)) + 1;
+
+  return Math.max(1, days);
+}
+
 function addDays(date: string, days: number): string {
   const [year, month, day] = date.split("-").map(Number);
 
-  const result = new Date(
-    Date.UTC(year, month - 1, day + days)
-  );
+  const result = new Date(Date.UTC(year, month - 1, day + days));
 
   return result.toISOString().slice(0, 10);
 }
@@ -42,22 +51,22 @@ function addDays(date: string, days: number): string {
 function createDay(
   trip: Trip,
   dayNumber: number,
+  duration: number,
   activityCost: number,
   mealCost: number
 ): ItineraryDay {
-  const activityTemplates = ACTIVITY_TEMPLATES;
-
   return {
     dayNumber,
     date: addDays(trip.startDate, dayNumber - 1),
+
     title:
       dayNumber === 1
         ? DAY_TITLES[0]
-        : dayNumber === trip.duration
+        : dayNumber === duration
           ? DAY_TITLES[6]
           : DAY_TITLES[(dayNumber - 1) % 5 + 1],
 
-    activities: activityTemplates.map((activity, index) => ({
+    activities: ACTIVITY_TEMPLATES.map((activity, index) => ({
       id: `${trip.id}-day-${dayNumber}-activity-${index + 1}`,
       time: activity.time,
       title: activity.title,
@@ -90,7 +99,7 @@ function createDay(
 }
 
 export function generateItinerary(trip: Trip): TripItinerary {
-  const duration = Math.max(1, trip.duration);
+  const duration = getTripDuration(trip.startDate, trip.endDate);
 
   const budget = trip.budget
     ? (trip.budget.min + trip.budget.max) / 2
@@ -118,6 +127,7 @@ export function generateItinerary(trip: Trip): TripItinerary {
     createDay(
       trip,
       index + 1,
+      duration,
       activityCost,
       mealCost
     )
@@ -126,11 +136,8 @@ export function generateItinerary(trip: Trip): TripItinerary {
   const totalAccommodationCost =
     estimatedCostPerNight * accommodationNights;
 
-  const totalActivitiesCost =
-    activityCost * duration * 2;
-
-  const totalMealsCost =
-    mealCost * duration * 3;
+  const totalActivitiesCost = activityCost * duration * 2;
+  const totalMealsCost = mealCost * duration * 3;
 
   return {
     tripId: trip.id,
