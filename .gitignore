@@ -42,3 +42,10 @@ next-env.d.ts
 
 # editor history
 .history/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Local editor settings
+.vscode/
