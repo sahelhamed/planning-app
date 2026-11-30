@@ -1,5 +1,10 @@
+
 import { NextResponse } from "next/server";
-import { getTripById, removeTrip } from "@/lib/mock-db";
+
+import {
+  getTripDetails,
+  removeTrip,
+} from "@/lib/server/mock-db";
 
 interface RouteContext {
   params: Promise<{
@@ -12,13 +17,13 @@ export async function GET(
   context: RouteContext
 ) {
   const { tripId } = await context.params;
-  const trip = getTripById(tripId);
+  const tripDetails = getTripDetails(tripId);
 
-  if (!trip) {
+  if (!tripDetails) {
     return NextResponse.json(
       {
         success: false,
-        message: "Trip not found.",
+        message: "Trip details not found.",
       },
       { status: 404 }
     );
@@ -26,7 +31,7 @@ export async function GET(
 
   return NextResponse.json({
     success: true,
-    data: trip,
+    data: tripDetails,
   });
 }
 

@@ -1,6 +1,6 @@
-import type { TripItinerary } from "../types/itinerary";
+import type { TripItinerary } from "@/features/trip-details/types/itinerary";
 
-export const mockItineraries: TripItinerary[] = [
+export const seedItineraries: TripItinerary[] = [
   {
     tripId: "trip-001",
     accommodation: {

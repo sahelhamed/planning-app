@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { createTrip, getAllTrips } from "@/lib/mock-db";
+import { createTrip, getAllTrips } from "@/lib/server/mock-db";
 import type { Trip } from "@/features/trips/types/trip";
 import type { CreateTripInput } from "@/features/create-trip/types/create-trip";
 

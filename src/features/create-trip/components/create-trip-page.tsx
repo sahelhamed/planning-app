@@ -8,7 +8,7 @@ import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, MapPin, SlidersHorizontal } from "lucide-react";
 
-import { useCreateTrip } from "@/features/trips/hooks/use-create-trip";
+import { useCreateTrip } from "@/features/create-trip/hooks/use-create-trip";
 import {
   createTripSchema,
   type CreateTripFormValues,
