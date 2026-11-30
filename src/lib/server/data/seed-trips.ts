@@ -1,8 +1,7 @@
 
-import type { Trip } from "../types/trip";
-
-export const mockTrips: Trip[] = [
-  {
+import type { Trip } from "@/features/trips/types/trip";
+export const seedTrips: Trip[] = [
+    {
     id: "trip-001",
     title: "A Weekend in Istanbul",
     origin: "Baku",

@@ -1,5 +1,12 @@
+
 import type { Trip } from "../types/trip";
 import type { CreateTripInput } from "@/features/create-trip/types/create-trip";
+import type { TripItinerary } from "@/features/trip-details/types/itinerary";
+
+export interface TripDetails {
+  trip: Trip;
+  itinerary: TripItinerary;
+}
 
 interface ApiResponse<T> {
   success: boolean;
@@ -25,12 +32,14 @@ export async function getTrips(): Promise<Trip[]> {
   return handleApiResponse<Trip[]>(response);
 }
 
-export async function getTripById(tripId: string): Promise<Trip> {
+export async function getTripById(
+  tripId: string
+): Promise<TripDetails> {
   const response = await fetch(`/api/trips/${tripId}`, {
     cache: "no-store",
   });
 
-  return handleApiResponse<Trip>(response);
+  return handleApiResponse<TripDetails>(response);
 }
 
 export async function createTrip(input: CreateTripInput): Promise<Trip> {

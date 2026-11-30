@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createTrip } from "../services/trip-service";
-import { tripsQueryKey } from "./use-trips";
+import { createTrip } from "../../trips/services/trip-service";
+import { tripsQueryKey } from "../../trips/hooks/use-trips";
 
 export function useCreateTrip() {
   const queryClient = useQueryClient();
