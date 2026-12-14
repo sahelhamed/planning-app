@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, Map, UserRound } from "lucide-react";
+import { Compass, Map } from "lucide-react";
 
 export function AppSidebar() {
   return (
@@ -22,16 +22,6 @@ export function AppSidebar() {
           My Trips
         </Link>
       </nav>
-
-      <div className="mt-auto border-t border-white/15 pt-6">
-        <Link
-          href="/en/profile"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <UserRound size={19} />
-          Profile
-        </Link>
-      </div>
     </aside>
   );
 }
