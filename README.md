@@ -4,6 +4,10 @@ A travel planning application built with Next.js, React, and TypeScript.
 
 PlanningApp allows users to create and manage trips, and explore structured itineraries generated from their trip details through a clean, responsive interface.
 
+## Live Demo
+
+**[View PlanningApp](https://planning-app-phi.vercel.app/en)**
+
 ## Screenshots
 
 ### Home Page
