@@ -22,6 +22,10 @@ PlanningApp allows users to create and manage trips, and explore structured itin
 
 ![Trip Details](docs/screenshots/trip-details.png)
 
+### Daily Itinerary
+
+![Daily Itinerary](docs/screenshots/itinerary.png)
+
 ## Features
 
 - **Trip Management:** Create, view, and delete trips.
