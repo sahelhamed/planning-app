@@ -4,6 +4,20 @@ A travel planning application built with Next.js, React, and TypeScript.
 
 PlanningApp allows users to create and manage trips, and explore structured itineraries generated from their trip details through a clean, responsive interface.
 
+## Screenshots
+
+### Home Page
+
+![Home Page](docs/screenshots/home.png)
+
+### Create Trip
+
+![Create Trip](docs/screenshots/create-trip.png)
+
+### Trip Details
+
+![Trip Details](docs/screenshots/trip-details.png)
+
 ## Features
 
 - **Trip Management:** Create, view, and delete trips.
