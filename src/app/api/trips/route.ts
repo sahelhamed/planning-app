@@ -1,8 +1,14 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { createTrip, getAllTrips } from "@/lib/server/mock-db";
 import type { Trip } from "@/features/trips/types/trip";
 import type { CreateTripInput } from "@/features/create-trip/types/create-trip";
+
+const cityImages: Record<string, string> = {
+  Batumi: "/images/trips/batumi.jpg",
+  Istanbul: "/images/trips/istanbul.jpg",
+  Shiraz: "/images/trips/shiraz.jpg",
+  Tbilisi: "/images/trips/tbilisi.jpg",
+};
 
 export async function GET() {
   return NextResponse.json({
@@ -76,7 +82,7 @@ export async function POST(request: NextRequest) {
       travelers: body.travelers,
       transportation: body.transportation,
       status: "processing",
-      coverImage: "/images/trips/istanbul.jpg",
+      coverImage: cityImages[body.destination.trim()] ?? cityImages.Istanbul,
       createdAt: new Date().toISOString(),
       budget: body.budget,
       additionalNotes: body.additionalNotes?.trim() ?? "",

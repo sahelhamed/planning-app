@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,12 +6,38 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, MapPin, SlidersHorizontal } from "lucide-react";
-
 import { useCreateTrip } from "@/features/create-trip/hooks/use-create-trip";
 import {
   createTripSchema,
   type CreateTripFormValues,
 } from "../schemas/create-trip-schema";
+
+const cities = [
+  {
+    id: "batumi",
+    name: "Batumi",
+    country: "Georgia",
+    image: "/images/trips/batumi.jpg",
+  },
+  {
+    id: "istanbul",
+    name: "Istanbul",
+    country: "Türkiye",
+    image: "/images/trips/istanbul.jpg",
+  },
+  {
+    id: "shiraz",
+    name: "Shiraz",
+    country: "Iran",
+    image: "/images/trips/shiraz.jpg",
+  },
+  {
+    id: "tbilisi",
+    name: "Tbilisi",
+    country: "Georgia",
+    image: "/images/trips/tbilisi.jpg",
+  },
+];
 
 const fieldClassName =
   "h-11 w-full rounded-xl border border-[#E8E2D7] bg-[#FDFCF9] px-4 text-sm text-[#292D27] outline-none transition-colors placeholder:text-[#AAA99F] focus:border-[#89927C] focus:ring-2 focus:ring-[#89927C]/15";
@@ -23,15 +48,16 @@ export function CreateTripPage() {
   const router = useRouter();
   const createTrip = useCreateTrip();
 
-const {
-  register,
-  handleSubmit,
-  formState: { errors },
-} = useForm<
-  z.input<typeof createTripSchema>,
-  unknown,
-  CreateTripFormValues
->({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<
+    z.input<typeof createTripSchema>,
+    unknown,
+    CreateTripFormValues
+  >({
     resolver: zodResolver(createTripSchema),
     defaultValues: {
       origin: "",
@@ -52,6 +78,7 @@ const {
   const onSubmit = async (values: CreateTripFormValues) => {
     try {
       await createTrip.mutateAsync(values);
+      reset();
       router.push("/en");
     } catch {
       // The mutation error is displayed below the form.
@@ -103,62 +130,94 @@ const {
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
-              <label htmlFor="origin" className="text-sm font-medium text-[#292D27]">
+              <label
+                htmlFor="origin"
+                className="text-sm font-medium text-[#292D27]"
+              >
                 Departure City
               </label>
-              <input
+
+              <select
                 id="origin"
-                type="text"
-                placeholder="e.g. Baku"
                 className={fieldClassName}
                 {...register("origin")}
-              />
+              >
+                <option value="">Select departure city</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.name}>
+                    {city.name}, {city.country}
+                  </option>
+                ))}
+              </select>
+
               {errors.origin && (
                 <p className={errorClassName}>{errors.origin.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="destination" className="text-sm font-medium text-[#292D27]">
+              <label
+                htmlFor="destination"
+                className="text-sm font-medium text-[#292D27]"
+              >
                 Destination City
               </label>
-              <input
+
+              <select
                 id="destination"
-                type="text"
-                placeholder="e.g. Rome"
                 className={fieldClassName}
                 {...register("destination")}
-              />
+              >
+                <option value="">Select destination city</option>
+                {cities.map((city) => (
+                  <option key={city.id} value={city.name}>
+                    {city.name}, {city.country}
+                  </option>
+                ))}
+              </select>
+
               {errors.destination && (
-                <p className={errorClassName}>{errors.destination.message}</p>
+                <p className={errorClassName}>
+                  {errors.destination.message}
+                </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="startDate" className="text-sm font-medium text-[#292D27]">
+              <label
+                htmlFor="startDate"
+                className="text-sm font-medium text-[#292D27]"
+              >
                 Start Date
               </label>
+
               <input
                 id="startDate"
                 type="date"
                 className={fieldClassName}
                 {...register("startDate")}
               />
+
               {errors.startDate && (
                 <p className={errorClassName}>{errors.startDate.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="endDate" className="text-sm font-medium text-[#292D27]">
+              <label
+                htmlFor="endDate"
+                className="text-sm font-medium text-[#292D27]"
+              >
                 End Date
               </label>
+
               <input
                 id="endDate"
                 type="date"
                 className={fieldClassName}
                 {...register("endDate")}
               />
+
               {errors.endDate && (
                 <p className={errorClassName}>{errors.endDate.message}</p>
               )}
@@ -185,9 +244,13 @@ const {
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-2">
-                <label htmlFor="travelers" className="text-sm font-medium text-[#292D27]">
+                <label
+                  htmlFor="travelers"
+                  className="text-sm font-medium text-[#292D27]"
+                >
                   Number of Travelers
                 </label>
+
                 <input
                   id="travelers"
                   type="number"
@@ -197,15 +260,22 @@ const {
                   className={fieldClassName}
                   {...register("travelers", { valueAsNumber: true })}
                 />
+
                 {errors.travelers && (
-                  <p className={errorClassName}>{errors.travelers.message}</p>
+                  <p className={errorClassName}>
+                    {errors.travelers.message}
+                  </p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="transportation" className="text-sm font-medium text-[#292D27]">
+                <label
+                  htmlFor="transportation"
+                  className="text-sm font-medium text-[#292D27]"
+                >
                   Transportation
                 </label>
+
                 <select
                   id="transportation"
                   defaultValue=""
@@ -221,8 +291,11 @@ const {
                   <option value="taxi">Taxi</option>
                   <option value="personal-car">Personal Car</option>
                 </select>
+
                 {errors.transportation && (
-                  <p className={errorClassName}>{errors.transportation.message}</p>
+                  <p className={errorClassName}>
+                    {errors.transportation.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -239,9 +312,13 @@ const {
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label htmlFor="budgetMin" className="text-xs text-[#77796F]">
+                  <label
+                    htmlFor="budgetMin"
+                    className="text-xs text-[#77796F]"
+                  >
                     Minimum Budget
                   </label>
+
                   <input
                     id="budgetMin"
                     type="number"
@@ -250,15 +327,22 @@ const {
                     className={fieldClassName}
                     {...register("budget.min", { valueAsNumber: true })}
                   />
+
                   {errors.budget?.min && (
-                    <p className={errorClassName}>{errors.budget.min.message}</p>
+                    <p className={errorClassName}>
+                      {errors.budget.min.message}
+                    </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="budgetMax" className="text-xs text-[#77796F]">
+                  <label
+                    htmlFor="budgetMax"
+                    className="text-xs text-[#77796F]"
+                  >
                     Maximum Budget
                   </label>
+
                   <input
                     id="budgetMax"
                     type="number"
@@ -267,20 +351,27 @@ const {
                     className={fieldClassName}
                     {...register("budget.max", { valueAsNumber: true })}
                   />
+
                   {errors.budget?.max && (
-                    <p className={errorClassName}>{errors.budget.max.message}</p>
+                    <p className={errorClassName}>
+                      {errors.budget.max.message}
+                    </p>
                   )}
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="additionalNotes" className="text-sm font-medium text-[#292D27]">
+              <label
+                htmlFor="additionalNotes"
+                className="text-sm font-medium text-[#292D27]"
+              >
                 Additional Notes
                 <span className="ml-2 text-xs font-normal text-[#99998F]">
                   Optional
                 </span>
               </label>
+
               <textarea
                 id="additionalNotes"
                 rows={4}
@@ -289,16 +380,23 @@ const {
                 className="w-full resize-y rounded-xl border border-[#E8E2D7] bg-[#FDFCF9] px-4 py-3 text-sm outline-none transition-colors placeholder:text-[#AAA99F] focus:border-[#89927C] focus:ring-2 focus:ring-[#89927C]/15"
                 {...register("additionalNotes")}
               />
+
               {errors.additionalNotes && (
-                <p className={errorClassName}>{errors.additionalNotes.message}</p>
+                <p className={errorClassName}>
+                  {errors.additionalNotes.message}
+                </p>
               )}
             </div>
           </div>
         </section>
 
         {createTrip.isError && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-            {createTrip.error.message || "Failed to create your trip. Please try again."}
+          <p
+            role="alert"
+            className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {createTrip.error.message ||
+              "Failed to create your trip. Please try again."}
           </p>
         )}
 
@@ -313,7 +411,8 @@ const {
           <button
             type="submit"
             disabled={createTrip.isPending}
-            className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[#34483B] px-7 text-sm font-medium text-white transition-colors hover:bg-[#293A30] disabled:cursor-not-allowed disabled:opacity-60"          >
+            className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[#34483B] px-7 text-sm font-medium text-white transition-colors hover:bg-[#293A30] disabled:cursor-not-allowed disabled:opacity-60"
+          >
             {createTrip.isPending ? "Creating Trip..." : "Create My Trip"}
           </button>
         </div>
