@@ -32,8 +32,11 @@ PlanningApp allows users to create and manage trips, and explore structured itin
 - **Trip Planning:** Generate structured itineraries based on trip details.
 - **Trip Details:** Explore daily activities, meals, accommodation, and estimated costs.
 - **Asynchronous Processing:** Track trip generation status, including pending, processing, completed, and failed states.
+- **City Selection:** Fetch available cities from a dedicated API endpoint, including their names, countries, and images.
 - **Form Validation:** Validate trip information with React Hook Form and Zod.
 - **Data Fetching:** Manage server state, caching, mutations, and background refetching with TanStack Query.
+- **API Integration:** Communicate with Next.js Route Handlers through feature-level services.
+- **Error Handling:** Centralize API response parsing and error handling through a shared utility.
 - **Internationalization-ready:** Locale-aware routing powered by `next-intl` (currently English).
 
 ## Tech Stack
@@ -58,6 +61,7 @@ The project follows a feature-based architecture, keeping related components, ho
 src/
 ├── app/
 │   ├── api/
+│   │   ├── cities/
 │   │   └── trips/
 │   └── [locale]/
 │       ├── create-trip/
@@ -71,19 +75,22 @@ src/
 │   └── trip-details/
 ├── i18n/
 ├── lib/
+│   ├── api/
 │   └── server/
-└── providers/
+├── providers/
+└── types/
 ```
 
 ### Data Flow
 
-- Next.js Route Handlers expose the trip API endpoints.
-- A server-side mock database acts as the current data source.
+- Next.js Route Handlers expose API endpoints for trips and cities.
+- Server-side data modules provide the current data sources for cities and trips.
 - Feature-level services handle API communication.
-- TanStack Query manages client-side server state, caching, mutations, and refetching.
+- A shared API response handler centralizes response parsing and error handling.
+- TanStack Query manages client-side server state, caching, mutations, and background refetching.
 - React Hook Form and Zod handle form state and validation.
 
-**Note:** The current implementation uses an in-memory mock database and local API routes. It is designed as a frontend portfolio project and does not currently use an external backend or persistent database.
+**Note:** The application uses local Next.js API routes and server-side mock data. Trip data is managed through an in-memory mock database, while city data is currently provided by a static server-side data source. No external backend or persistent database is currently used.
 
 ## Getting Started
 
