@@ -1,4 +1,4 @@
-
+import { handleApiResponse } from "@/lib/api/api-response";
 import type { Trip } from "../types/trip";
 import type { CreateTripInput } from "@/features/create-trip/types/create-trip";
 import type { TripItinerary } from "@/features/trip-details/types/itinerary";
@@ -6,22 +6,6 @@ import type { TripItinerary } from "@/features/trip-details/types/itinerary";
 export interface TripDetails {
   trip: Trip;
   itinerary: TripItinerary;
-}
-
-interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  message?: string;
-}
-
-async function handleApiResponse<T>(response: Response): Promise<T> {
-  const result = (await response.json()) as ApiResponse<T>;
-
-  if (!response.ok || !result.success || result.data === undefined) {
-    throw new Error(result.message ?? "Something went wrong.");
-  }
-
-  return result.data;
 }
 
 export async function getTrips(): Promise<Trip[]> {
@@ -59,8 +43,5 @@ export async function deleteTrip(tripId: string): Promise<void> {
     method: "DELETE",
   });
 
-  if (!response.ok) {
-    const result = (await response.json()) as ApiResponse<never>;
-    throw new Error(result.message ?? "Failed to delete trip.");
-  }
+  await handleApiResponse<null>(response);
 }
