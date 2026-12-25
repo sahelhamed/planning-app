@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -7,37 +8,11 @@ import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, MapPin, SlidersHorizontal } from "lucide-react";
 import { useCreateTrip } from "@/features/create-trip/hooks/use-create-trip";
+import { useCities } from "@/features/create-trip/hooks/use-cities";
 import {
   createTripSchema,
   type CreateTripFormValues,
 } from "../schemas/create-trip-schema";
-
-const cities = [
-  {
-    id: "batumi",
-    name: "Batumi",
-    country: "Georgia",
-    image: "/images/trips/batumi.jpg",
-  },
-  {
-    id: "istanbul",
-    name: "Istanbul",
-    country: "Türkiye",
-    image: "/images/trips/istanbul.jpg",
-  },
-  {
-    id: "shiraz",
-    name: "Shiraz",
-    country: "Iran",
-    image: "/images/trips/shiraz.jpg",
-  },
-  {
-    id: "tbilisi",
-    name: "Tbilisi",
-    country: "Georgia",
-    image: "/images/trips/tbilisi.jpg",
-  },
-];
 
 const fieldClassName =
   "h-11 w-full rounded-xl border border-[#E8E2D7] bg-[#FDFCF9] px-4 text-sm text-[#292D27] outline-none transition-colors placeholder:text-[#AAA99F] focus:border-[#89927C] focus:ring-2 focus:ring-[#89927C]/15";
@@ -47,6 +22,9 @@ const errorClassName = "text-xs text-red-600";
 export function CreateTripPage() {
   const router = useRouter();
   const createTrip = useCreateTrip();
+  const citiesQuery = useCities();
+
+  const cities = citiesQuery.data ?? [];
 
   const {
     register,
@@ -84,6 +62,11 @@ export function CreateTripPage() {
       // The mutation error is displayed below the form.
     }
   };
+
+  const citiesUnavailable =
+    citiesQuery.isLoading ||
+    citiesQuery.isError ||
+    cities.length === 0;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -128,6 +111,40 @@ export function CreateTripPage() {
             </div>
           </div>
 
+          {citiesQuery.isLoading && (
+            <p className="mb-4 text-sm text-[#77796F]">
+              Loading available cities...
+            </p>
+          )}
+
+          {citiesQuery.isError && (
+            <div
+              role="alert"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3"
+            >
+              <p className="text-sm text-red-700">
+                {citiesQuery.error.message ||
+                  "Failed to load cities. Please try again."}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => void citiesQuery.refetch()}
+                className="cursor-pointer text-sm font-medium text-red-700 underline"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {!citiesQuery.isLoading &&
+            !citiesQuery.isError &&
+            cities.length === 0 && (
+              <p role="alert" className="mb-4 text-sm text-red-600">
+                No cities are currently available.
+              </p>
+            )}
+
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <label
@@ -140,9 +157,15 @@ export function CreateTripPage() {
               <select
                 id="origin"
                 className={fieldClassName}
+                disabled={citiesUnavailable}
                 {...register("origin")}
               >
-                <option value="">Select departure city</option>
+                <option value="">
+                  {citiesQuery.isLoading
+                    ? "Loading cities..."
+                    : "Select departure city"}
+                </option>
+
                 {cities.map((city) => (
                   <option key={city.id} value={city.name}>
                     {city.name}, {city.country}
@@ -166,9 +189,15 @@ export function CreateTripPage() {
               <select
                 id="destination"
                 className={fieldClassName}
+                disabled={citiesUnavailable}
                 {...register("destination")}
               >
-                <option value="">Select destination city</option>
+                <option value="">
+                  {citiesQuery.isLoading
+                    ? "Loading cities..."
+                    : "Select destination city"}
+                </option>
+
                 {cities.map((city) => (
                   <option key={city.id} value={city.name}>
                     {city.name}, {city.country}
@@ -410,7 +439,7 @@ export function CreateTripPage() {
 
           <button
             type="submit"
-            disabled={createTrip.isPending}
+            disabled={createTrip.isPending || citiesUnavailable}
             className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[#34483B] px-7 text-sm font-medium text-white transition-colors hover:bg-[#293A30] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {createTrip.isPending ? "Creating Trip..." : "Create My Trip"}
