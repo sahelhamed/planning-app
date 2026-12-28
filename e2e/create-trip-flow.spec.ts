@@ -1,8 +1,7 @@
 
 import { test, expect } from "@playwright/test";
 
-test("user can create a trip successfully", async ({ page }) => {
-  // Mock the cities API
+async function mockCitiesApi(page: import("@playwright/test").Page) {
   await page.route("**/api/cities", async (route) => {
     await route.fulfill({
       status: 200,
@@ -18,8 +17,11 @@ test("user can create a trip successfully", async ({ page }) => {
       }),
     });
   });
+}
 
-  // Mock the create trip API
+test("user can create a trip successfully", async ({ page }) => {
+  await mockCitiesApi(page);
+
   await page.route("**/api/trips", async (route) => {
     if (route.request().method() !== "POST") {
       await route.continue();
@@ -98,4 +100,39 @@ test("user can create a trip successfully", async ({ page }) => {
   });
 
   await expect(page).toHaveURL(/\/en\/?$/);
+});
+
+test("user cannot create a trip when end date is before start date", async ({ page }) => {
+  await mockCitiesApi(page);
+
+  let createTripRequestCount = 0;
+
+  await page.route("**/api/trips", async (route) => {
+    if (route.request().method() === "POST") {
+      createTripRequestCount += 1;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto("/en/create-trip");
+
+  await page.getByLabel("Departure City").selectOption("Shiraz");
+  await page.getByLabel("Destination City").selectOption("Istanbul");
+
+  await page.getByLabel("Start Date").fill("2027-01-15");
+  await page.getByLabel("End Date").fill("2027-01-10");
+
+  await page.getByLabel("Number of Travelers").fill("2");
+  await page.getByLabel("Transportation").selectOption("airplane");
+
+  await page.getByLabel("Minimum Budget").fill("500");
+  await page.getByLabel("Maximum Budget").fill("1500");
+
+  await page.getByLabel("Additional NotesOptional").fill("Invalid date test");
+
+  await page.getByRole("button", { name: "Create My Trip" }).click();
+
+  await expect(page).toHaveURL(/\/en\/create-trip$/);
+  expect(createTripRequestCount).toBe(0);
 });
